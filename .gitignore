@@ -1,0 +1,108 @@
+# ---------------------
+# Sistema Operativo y Herramientas Globales
+# ---------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+*~
+*.swp
+*.log
+
+# ---------------------
+# IDEs (VS Code / JetBrains)
+# ---------------------
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# ---------------------
+# DDEV
+# ---------------------
+# DDEV sugiere comitear el config.yaml, pero ignorar datos y configuración local
+.ddev/.gitignore
+.ddev/db_snapshots/
+.ddev/import-db/
+.ddev/postgres_data/
+.ddev/project_info.json
+.ddev/xhprof/
+.ddev/mount/
+
+# ---------------------
+# Composer
+# ---------------------
+/vendor/
+# El composer.lock SI se debe subir, pero auth.json (credenciales) NO
+auth.json
+
+# ---------------------
+# Drupal - Core y Contrib (Manejado por Composer)
+# ---------------------
+# Ignorar el núcleo y módulos contribuidos porque se bajan con composer install
+web/core/
+web/modules/contrib/
+web/themes/contrib/
+web/profiles/contrib/
+web/libraries/
+
+# ---------------------
+# Drupal - Archivos y Configuración Sensible
+# ---------------------
+# Archivos subidos por usuarios (NUNCA comitear esto)
+web/sites/*/files/
+web/sites/*/private/
+
+# Configuración local y secretos
+web/sites/*/settings.local.php
+web/sites/*/services.local.yml
+web/sites/*/settings.ddev.php
+
+# Hash de seguridad en settings (opcional, depende de tu workflow)
+# web/sites/default/settings.php
+
+# ---------------------
+# Drupal - Archivos Temporales
+# ---------------------
+web/sites/*/files/php/
+web/sites/*/files/css/
+web/sites/*/files/js/
+web/sites/*/files/styles/
+
+# ---------------------
+# Migración y Base de Datos (Tu caso específico)
+# ---------------------
+# Ignorar dumps SQL gigantes
+*.sql
+*.sql.gz
+*.tar.gz
+# Respaldos de la migración
+backups/
+private/
+
+# ---------------------
+# Infraestructura (IaC) - Terraform
+# ---------------------
+# MUY IMPORTANTE: El estado de Terraform contiene secretos en texto plano
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate.d/
+
+# ---------------------
+# Infraestructura (IaC) - Ansible
+# ---------------------
+*.retry
+ansible_collections/
+
+# ---------------------
+# Testing
+# ---------------------
+/phpunit.xml
+/web/sites/simpletest/

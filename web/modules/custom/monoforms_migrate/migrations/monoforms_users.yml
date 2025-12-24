@@ -1,0 +1,31 @@
+id: monoforms_users
+label: 'Migrate users'
+migration_group: monoforms_migrate
+
+source:
+  plugin: monoforms_user_legacy
+  key: legacy
+
+process:
+  uid: uid
+  name: name
+  pass: pass
+  mail: mail
+  status: status
+  created: created
+  changed: changed
+  access: access
+  login: login
+  timezone: timezone
+  langcode: langcode
+  preferred_langcode: preferred_langcode
+  preferred_admin_langcode: preferred_admin_langcode
+  init: init
+  roles:
+    plugin: default_value
+    default_value: []
+
+destination:
+  plugin: entity:user
+
+migration_dependencies: {}

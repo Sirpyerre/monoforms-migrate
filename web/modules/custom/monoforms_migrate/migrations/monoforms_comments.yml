@@ -1,0 +1,58 @@
+id: monoforms_comments
+label: 'Migrate comments'
+migration_group: monoforms_migrate
+
+source:
+  plugin: monoforms_comment_legacy
+  key: legacy
+  comment_type: comment
+
+process:
+  cid: cid
+  comment_type:
+    plugin: default_value
+    default_value: comment
+  entity_id:
+    plugin: migration_lookup
+    migration: monoforms_nodes
+    source: entity_id
+  entity_type:
+    plugin: default_value
+    default_value: node
+  field_name:
+    plugin: default_value
+    default_value: comment
+  uid:
+    plugin: migration_lookup
+    migration: monoforms_users
+    source: uid
+  pid:
+    plugin: migration_lookup
+    migration: monoforms_comments
+    source: pid
+  subject: subject
+  name: name
+  mail: mail
+  homepage: homepage
+  hostname: hostname
+  created: created
+  changed: changed
+  status: status
+  thread: thread
+  langcode:
+    plugin: default_value
+    source: langcode
+    default_value: en
+
+  # Comment body
+  'comment_body/value': comment_body_value
+  'comment_body/format': comment_body_format
+
+destination:
+  plugin: entity:comment
+
+migration_dependencies:
+  required:
+    - monoforms_users
+    - monoforms_nodes
+  optional: []

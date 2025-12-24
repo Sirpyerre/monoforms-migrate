@@ -1,0 +1,31 @@
+id: monoforms_taxonomy_tags
+label: 'Migrate taxonomy tags'
+migration_group: monoforms_migrate
+
+source:
+  plugin: monoforms_taxonomy_term_legacy
+  key: legacy
+  bundle: tags
+
+process:
+  tid: tid
+  vid:
+    plugin: default_value
+    default_value: tags
+  name: name
+  description/value: 'description__value'
+  description/format: 'description__format'
+  weight: weight
+  parent:
+    plugin: migration_lookup
+    migration: monoforms_taxonomy_tags
+    source: parent_target_id
+  changed: changed
+  langcode:
+    plugin: default_value
+    default_value: en
+
+destination:
+  plugin: entity:taxonomy_term
+
+migration_dependencies: {}

@@ -1,0 +1,48 @@
+id: monoforms_nodes_page
+label: 'Migrate page nodes'
+migration_group: monoforms_migrate
+
+source:
+  plugin: monoforms_node_legacy
+  key: legacy
+  bundle: page
+
+process:
+  nid: nid
+  vid: vid
+  type:
+    plugin: default_value
+    default_value: page
+  langcode: langcode
+  title: title
+  uid:
+    plugin: migration_lookup
+    migration: monoforms_users
+    source: uid
+  status: status
+  created: created
+  changed: changed
+  promote: promote
+  sticky: sticky
+
+  # Body field
+  body: body
+
+  # Tags (taxonomy reference) - pages may not have tags
+  field_tags:
+    plugin: sub_process
+    source: field_tags
+    process:
+      target_id:
+        plugin: migration_lookup
+        migration: monoforms_taxonomy_tags
+        source: target_id
+
+destination:
+  plugin: entity:node
+
+migration_dependencies:
+  required:
+    - monoforms_taxonomy_tags
+    - monoforms_users
+  optional: []

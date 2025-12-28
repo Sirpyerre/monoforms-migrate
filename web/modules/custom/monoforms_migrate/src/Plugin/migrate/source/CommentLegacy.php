@@ -97,8 +97,11 @@ class CommentLegacy extends SqlBase {
 
     $body = $body_query->fetchAssoc();
     if ($body) {
-      $row->setSourceProperty('comment_body_value', $body['comment_body_value']);
-      $row->setSourceProperty('comment_body_format', $body['comment_body_format']);
+      // Set comment_body as an array structure Drupal expects
+      $row->setSourceProperty('comment_body', [[
+        'value' => $body['comment_body_value'],
+        'format' => $body['comment_body_format'],
+      ]]);
     }
 
     return parent::prepareRow($row);

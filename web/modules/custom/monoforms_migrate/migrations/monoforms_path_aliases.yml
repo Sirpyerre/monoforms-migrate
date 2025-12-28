@@ -1,0 +1,32 @@
+id: monoforms_path_aliases
+label: 'Migrate path aliases'
+migration_group: monoforms_migrate
+
+source:
+  plugin: monoforms_path_alias_legacy
+  key: legacy
+  constants:
+    node_prefix: '/node'
+
+process:
+  # Use the internal path from source (already in correct format).
+  path: path
+
+  alias: alias
+
+  langcode:
+    plugin: default_value
+    default_value: en
+
+destination:
+  plugin: entity:path_alias
+
+migration_dependencies:
+  required:
+    - monoforms_nodes
+    - monoforms_nodes_story
+    - monoforms_nodes_markdown_post
+    - monoforms_nodes_page
+    - monoforms_nodes_curso
+    - monoforms_nodes_contenido_parseado
+  optional: []

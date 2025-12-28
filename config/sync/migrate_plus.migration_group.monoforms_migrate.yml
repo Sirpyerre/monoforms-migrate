@@ -1,0 +1,10 @@
+uuid: 7b0110bd-8ae4-407a-b558-a84621c1183c
+langcode: en
+status: true
+dependencies: {  }
+id: monoforms_migrate
+label: monoforms_migrate
+description: ''
+source_type: null
+module: null
+shared_configuration: null

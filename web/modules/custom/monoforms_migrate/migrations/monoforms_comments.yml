@@ -14,7 +14,13 @@ process:
     default_value: comment
   entity_id:
     plugin: migration_lookup
-    migration: monoforms_nodes
+    migration:
+      - monoforms_nodes
+      - monoforms_nodes_story
+      - monoforms_nodes_markdown_post
+      - monoforms_nodes_page
+      - monoforms_nodes_curso
+      - monoforms_nodes_contenido_parseado
     source: entity_id
   entity_type:
     plugin: default_value
@@ -39,14 +45,10 @@ process:
   changed: changed
   status: status
   thread: thread
-  langcode:
-    plugin: default_value
-    source: langcode
-    default_value: en
+  langcode: langcode
 
   # Comment body
-  'comment_body/value': comment_body_value
-  'comment_body/format': comment_body_format
+  comment_body: comment_body
 
 destination:
   plugin: entity:comment
@@ -55,4 +57,9 @@ migration_dependencies:
   required:
     - monoforms_users
     - monoforms_nodes
+    - monoforms_nodes_story
+    - monoforms_nodes_markdown_post
+    - monoforms_nodes_page
+    - monoforms_nodes_curso
+    - monoforms_nodes_contenido_parseado
   optional: []

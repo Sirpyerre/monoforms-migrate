@@ -1,0 +1,20 @@
+uuid: 1129c8fa-3827-417b-982e-7398bdeec310
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+id: page
+label: Page
+type: 'canonical_entities:node'
+pattern: '[node:title]'
+selection_criteria:
+  020816d7-6d76-4a21-915e-5e2cfcdf716f:
+    id: 'entity_bundle:node'
+    negate: false
+    uuid: 020816d7-6d76-4a21-915e-5e2cfcdf716f
+    bundles:
+      page: page
+selection_logic: and
+weight: -4
+relationships: {  }

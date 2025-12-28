@@ -81,7 +81,7 @@ class NodeLegacy extends SqlBase {
 
     // Get body field.
     $body_query = $this->select('node__body', 'b')
-      ->fields('b', ['body_value', 'body_summary', 'body_format'])
+      ->fields('b', ['body_value', 'body_summary', 'body_format', 'langcode'])
       ->condition('b.entity_id', $nid, '=')
       ->execute();
 

@@ -1,0 +1,16 @@
+id: node__article
+label: 'Content: Article'
+tags:
+  canonical_url: '[current-page:url]'
+  title: '[node:title] | [site:name]'
+  description: '[node:summary]'
+  keywords: '[node:field_tags:entity:name]'
+  robots: 'index, follow'
+  og_site_name: '[site:name]'
+  og_title: '[node:title]'
+  og_description: '[node:summary]'
+  og_url: '[current-page:url]'
+  og_type: article
+  twitter_cards_type: summary_large_image
+  twitter_cards_title: '[node:title]'
+  twitter_cards_description: '[node:summary]'

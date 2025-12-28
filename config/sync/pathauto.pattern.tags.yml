@@ -1,0 +1,20 @@
+uuid: 80c9916d-fa53-4ad6-94c7-e6a026336566
+langcode: en
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: tags
+label: Tags
+type: 'canonical_entities:taxonomy_term'
+pattern: 'tags/[term:name]'
+selection_criteria:
+  1373b1d8-d40e-4ac5-862b-6291ea13957c:
+    id: 'entity_bundle:taxonomy_term'
+    negate: false
+    uuid: 1373b1d8-d40e-4ac5-862b-6291ea13957c
+    bundles:
+      tags: tags
+selection_logic: and
+weight: -5
+relationships: {  }

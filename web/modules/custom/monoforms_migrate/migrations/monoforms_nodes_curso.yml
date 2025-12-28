@@ -13,7 +13,9 @@ process:
   type:
     plugin: default_value
     default_value: article
-  langcode: langcode
+  langcode:
+    plugin: default_value
+    default_value: en
   title: title
   uid:
     plugin: migration_lookup

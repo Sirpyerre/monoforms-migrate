@@ -875,6 +875,17 @@ $settings['migrate_node_migrate_type_classic'] = FALSE;
 # $settings['migrate_file_public_path'] = '';
 # $settings['migrate_file_private_path'] = '';
 
+/**
+ * Location of the site configuration files.
+ *
+ * The $settings['config_sync_directory'] specifies the location of file system
+ * directory used for syncing configuration data. This directory should be
+ * outside of the web root and should be excluded from version control via
+ * .gitignore if it contains sensitive data. However, for this project, we're
+ * using ../config/sync which is included in version control.
+ */
+$settings['config_sync_directory'] = '../config/sync';
+
 // Automatically generated include for settings managed by ddev.
 if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists(__DIR__ . '/settings.ddev.php')) {
   include __DIR__ . '/settings.ddev.php';

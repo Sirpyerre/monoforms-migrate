@@ -1,0 +1,28 @@
+uuid: fbbe2f98-89b2-4dc5-8fcd-512dc91687d2
+langcode: en
+status: true
+dependencies:
+  config:
+    - filter.format.basic_html
+  module:
+    - comment
+    - eu_cookie_compliance
+    - file
+    - filter
+    - shortcut
+    - system
+_core:
+  default_config_hash: hcfESiA8tr3D1muRk2KF7tbcun16ZJlG1R5SzKGed6g
+id: authenticated
+label: 'Authenticated user'
+weight: 1
+is_admin: false
+permissions:
+  - 'access comments'
+  - 'access content'
+  - 'access shortcuts'
+  - 'delete own files'
+  - 'display eu cookie compliance popup'
+  - 'post comments'
+  - 'skip comment approval'
+  - 'use text format basic_html'

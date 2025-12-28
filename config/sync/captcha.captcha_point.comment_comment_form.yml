@@ -1,0 +1,3 @@
+formId: comment_comment_form
+captchaType: captcha/Math
+label: 'Comment form'

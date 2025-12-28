@@ -2,8 +2,8 @@ _core:
   default_config_hash: Llro1YlSl1oOAdzusK0r0JeD5CzYhWuW5KTPM3UHmT8
 disqus_domain: ''
 behavior:
-  disqus_localization: false
-  disqus_inherit_login: false
+  disqus_localization: true
+  disqus_inherit_login: true
   disqus_track_newcomment_ga: false
   disqus_notify_newcomment: false
 advanced:

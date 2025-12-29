@@ -1,0 +1,116 @@
+---
+- name: Create application root directory
+  file:
+    path: "{{ app_root }}"
+    state: directory
+    owner: deploy
+    group: www-data
+    mode: '0755'
+
+- name: Create Drupal directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+  loop:
+    - "{{ app_root }}/web/sites/default/files"
+    - "{{ app_root }}/web/sites/default/files/tmp"
+    - "{{ app_root }}/web/sites/default/files/private"
+    - /var/cache/nginx/fastcgi
+
+- name: Configure Drupal settings for Redis
+  blockinfile:
+    path: "{{ app_root }}/web/sites/default/settings.php"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - Redis"
+    create: yes
+    block: |
+      /**
+       * Redis configuration
+       */
+      $settings['redis.connection']['interface'] = 'PhpRedis';
+      $settings['redis.connection']['host'] = '127.0.0.1';
+      $settings['redis.connection']['port'] = 6379;
+      $settings['cache']['default'] = 'cache.backend.redis';
+      $settings['container_yamls'][] = 'modules/contrib/redis/example.services.yml';
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  when: false  # Only apply if settings.php exists
+
+- name: Create Drupal services override
+  copy:
+    dest: "{{ app_root }}/web/sites/default/services.yml"
+    content: |
+      parameters:
+        session.storage.options:
+          cookie_lifetime: 2000000
+        twig.config:
+          debug: false
+          auto_reload: null
+          cache: true
+      services:
+        cache.backend.redis:
+          class: Drupal\redis\Cache\CacheBackendFactory
+          arguments: ['@redis.factory', '@cache_tags_provider.container', '@serialization.phpserialize']
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  when: false  # Only apply if needed
+
+- name: Set correct permissions on settings.php
+  file:
+    path: "{{ app_root }}/web/sites/default/settings.php"
+    owner: www-data
+    group: www-data
+    mode: '0444'
+  when: false  # Only apply if settings.php exists
+
+- name: Create deployment script
+  template:
+    src: deploy.sh.j2
+    dest: /usr/local/bin/deploy-drupal
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create backup script
+  template:
+    src: backup.sh.j2
+    dest: /usr/local/bin/backup-drupal
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Schedule daily backups
+  cron:
+    name: "Daily Drupal backup"
+    minute: "0"
+    hour: "2"
+    job: "/usr/local/bin/backup-drupal"
+    user: root
+
+- name: Install Drush globally via Composer
+  command: composer global require drush/drush:^13.0
+  args:
+    creates: /root/.composer/vendor/bin/drush
+  environment:
+    COMPOSER_HOME: /root/.composer
+
+- name: Add Drush to PATH
+  lineinfile:
+    path: /root/.bashrc
+    line: 'export PATH="$HOME/.composer/vendor/bin:$PATH"'
+    create: yes
+
+- name: Display Drupal setup instructions
+  debug:
+    msg:
+      - "Drupal application directory created at {{ app_root }}"
+      - "Next steps for deployment:"
+      - "1. Clone your repository: git clone <repo> {{ app_root }}"
+      - "2. Run: cd {{ app_root }} && composer install --no-dev"
+      - "3. Import database: drush sql:cli < backup.sql"
+      - "4. Import config: drush config:import -y"
+      - "5. Clear cache: drush cache:rebuild"

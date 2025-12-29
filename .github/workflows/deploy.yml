@@ -1,0 +1,87 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy Drupal to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, mysql, redis
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-dev --optimize-autoloader
+
+      - name: Setup SSH key
+        uses: webfactory/ssh-agent@v0.8.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add server to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          SERVER_IP: ${{ secrets.SERVER_IP }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          APP_ROOT: ${{ secrets.APP_ROOT }}
+        run: |
+          # Create deployment package
+          tar -czf deploy.tar.gz \
+            --exclude='.git' \
+            --exclude='web/sites/default/files' \
+            --exclude='node_modules' \
+            --exclude='.github' \
+            .
+
+          # Upload to server
+          scp deploy.tar.gz $SERVER_USER@$SERVER_IP:/tmp/
+
+          # Extract and deploy on server
+          ssh $SERVER_USER@$SERVER_IP << 'EOF'
+            set -e
+            cd $APP_ROOT
+
+            # Backup current deployment
+            tar -czf "/var/backups/drupal/pre-deploy-$(date +%Y-%m-%d_%H-%M-%S).tar.gz" \
+              --exclude='web/sites/default/files' \
+              . || true
+
+            # Extract new deployment
+            tar -xzf /tmp/deploy.tar.gz -C $APP_ROOT
+            rm /tmp/deploy.tar.gz
+
+            # Set permissions
+            chown -R deploy:www-data $APP_ROOT
+            find $APP_ROOT -type d -exec chmod 755 {} \;
+            find $APP_ROOT -type f -exec chmod 644 {} \;
+
+            # Run deployment script
+            /usr/local/bin/deploy-drupal
+          EOF
+
+      - name: Notify deployment success
+        if: success()
+        run: echo "✅ Deployment completed successfully"
+
+      - name: Notify deployment failure
+        if: failure()
+        run: echo "❌ Deployment failed"

@@ -1,0 +1,48 @@
+[PHP]
+; PHP configuration optimized for Drupal production (1GB RAM)
+
+; Error handling
+error_reporting = E_ALL & ~E_DEPRECATED & ~E_STRICT
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+error_log = /var/log/php-fpm-error.log
+
+; Resource limits
+max_execution_time = {{ php_max_execution_time }}
+max_input_time = 300
+memory_limit = {{ php_memory_limit }}
+
+; File uploads
+upload_max_filesize = {{ php_upload_max_filesize }}
+post_max_size = {{ php_post_max_size }}
+max_file_uploads = 20
+
+; Performance
+realpath_cache_size = 4096K
+realpath_cache_ttl = 600
+
+; Security
+expose_php = Off
+allow_url_fopen = On
+allow_url_include = Off
+disable_functions = exec,passthru,shell_exec,system,proc_open,popen
+
+; Date
+date.timezone = America/New_York
+
+; Session
+session.save_handler = files
+session.save_path = "/var/lib/php/sessions"
+session.gc_probability = 1
+session.gc_divisor = 1000
+session.gc_maxlifetime = 1440
+session.cookie_httponly = 1
+session.cookie_secure = 1
+session.use_strict_mode = 1
+
+; Output buffering
+output_buffering = 4096
+
+; Character encoding
+default_charset = "UTF-8"

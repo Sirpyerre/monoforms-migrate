@@ -1,0 +1,34 @@
+---
+- name: Install Redis
+  apt:
+    name:
+      - redis-server
+      - redis-tools
+      - php-redis
+    state: present
+
+- name: Configure Redis for Drupal
+  template:
+    src: redis.conf.j2
+    dest: /etc/redis/redis.conf
+    owner: redis
+    group: redis
+    mode: '0640'
+  notify: restart redis
+
+- name: Enable and start Redis
+  service:
+    name: redis-server
+    state: started
+    enabled: yes
+
+- name: Configure Redis to start on boot
+  systemd:
+    name: redis-server
+    enabled: yes
+
+handlers:
+  - name: restart redis
+    service:
+      name: redis-server
+      state: restarted

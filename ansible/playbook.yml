@@ -1,0 +1,61 @@
+---
+- name: Configure Monoforms Production Server
+  hosts: production
+  become: yes
+  gather_facts: yes
+
+  pre_tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Upgrade all packages
+      apt:
+        upgrade: dist
+        autoremove: yes
+        autoclean: yes
+
+  roles:
+    - role: common
+      tags: ['common', 'security']
+
+    - role: mariadb
+      tags: ['mariadb', 'database']
+
+    - role: redis
+      tags: ['redis', 'cache']
+
+    - role: php
+      tags: ['php']
+
+    - role: nginx
+      tags: ['nginx', 'web']
+
+    - role: drupal
+      tags: ['drupal', 'app']
+
+  post_tasks:
+    - name: Restart all services
+      service:
+        name: "{{ item }}"
+        state: restarted
+      loop:
+        - nginx
+        - php8.3-fpm
+        - mariadb
+        - redis-server
+      ignore_errors: yes
+
+    - name: Display deployment summary
+      debug:
+        msg:
+          - "=== Monoforms Deployment Complete ==="
+          - "Web server: http://{{ app_domain }}"
+          - "HTTPS: https://{{ app_domain }}"
+          - "Application root: {{ app_root }}"
+          - "Next steps:"
+          - "1. Deploy Drupal code"
+          - "2. Import database"
+          - "3. Configure SSL with certbot"
+          - "4. Clear Drupal cache"

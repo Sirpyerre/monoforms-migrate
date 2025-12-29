@@ -1,0 +1,44 @@
+#!/bin/bash
+# Drupal deployment script
+
+set -e
+
+APP_ROOT="{{ app_root }}"
+DRUSH="{{ app_root }}/vendor/bin/drush"
+
+echo "=== Starting Drupal Deployment ==="
+echo "Time: $(date)"
+
+# Navigate to app root
+cd "$APP_ROOT"
+
+# Put site in maintenance mode
+echo "→ Enabling maintenance mode..."
+$DRUSH state:set system.maintenance_mode 1 --input-format=integer
+
+# Pull latest code
+echo "→ Pulling latest code from Git..."
+git pull origin main
+
+# Install/update dependencies
+echo "→ Installing Composer dependencies..."
+composer install --no-dev --optimize-autoloader --no-interaction
+
+# Run database updates
+echo "→ Running database updates..."
+$DRUSH updatedb -y
+
+# Import configuration
+echo "→ Importing configuration..."
+$DRUSH config:import -y
+
+# Clear all caches
+echo "→ Clearing caches..."
+$DRUSH cache:rebuild
+
+# Disable maintenance mode
+echo "→ Disabling maintenance mode..."
+$DRUSH state:set system.maintenance_mode 0 --input-format=integer
+
+echo "=== Deployment Complete ==="
+echo "Time: $(date)"

@@ -1,0 +1,32 @@
+# Digital Ocean API Token
+# Get your token from: https://cloud.digitalocean.com/account/api/tokens
+do_token = "your-digitalocean-api-token-here"
+
+# Project configuration
+project_name = "monoforms"
+environment  = "production"
+
+# Region (see: https://slugs.do-api.dev/)
+# Options: nyc1, nyc3, sfo3, ams3, sgp1, lon1, fra1, tor1, blr1
+region = "nyc3"
+
+# Droplet size
+# s-1vcpu-1gb = $6/mo  (1 vCPU, 1GB RAM, 25GB SSD) - Recommended for starting
+# s-1vcpu-2gb = $12/mo (1 vCPU, 2GB RAM, 50GB SSD) - Recommended for moderate traffic
+# s-2vcpu-2gb = $18/mo (2 vCPU, 2GB RAM, 60GB SSD) - For higher traffic
+droplet_size = "s-1vcpu-1gb"
+
+# SSH Keys (optional - will create one if not provided)
+# Get fingerprints with: doctl compute ssh-key list
+ssh_keys = []
+
+# Domain name (leave empty if not using DO for DNS)
+domain_name = "monoforms.com"
+
+# Cost optimization settings
+enable_backups    = false # Set to true when budget allows (+$1.20/mo)
+enable_monitoring = true  # Free, always recommended
+enable_ipv6       = true  # Free, recommended
+
+# Tags for organization
+tags = ["monoforms", "drupal", "production", "low-cost"]

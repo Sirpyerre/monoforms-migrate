@@ -1,0 +1,150 @@
+# Drupal site configuration with HTTP/3, Brotli, and Opcache
+
+upstream php-fpm {
+    server unix:/run/php/php{{ php_version }}-fpm.sock;
+    keepalive 5;
+}
+
+# Redirect www to non-www
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.{{ app_domain }};
+    return 301 http://{{ app_domain }}$request_uri;
+}
+
+# HTTP server
+server {
+    listen 80;
+    listen [::]:80;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    listen 443 quic reuseport;
+    listen [::]:443 quic reuseport;
+
+    server_name {{ app_domain }};
+    root {{ app_root }}/web;
+    index index.php index.html index.htm;
+
+    # HTTP/3 advertisement
+    add_header Alt-Svc 'h3=":443"; ma=86400';
+    add_header QUIC-Status $http3;
+
+    # SSL certificate (Let's Encrypt)
+    # ssl_certificate /etc/letsencrypt/live/{{ app_domain }}/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/{{ app_domain }}/privkey.pem;
+
+    # Temporary self-signed certificate for initial setup
+    # ssl_certificate /etc/nginx/ssl/nginx-selfsigned.crt;
+    # ssl_certificate_key /etc/nginx/ssl/nginx-selfsigned.key;
+
+    # Logging
+    access_log /var/log/nginx/{{ app_name }}-access.log performance;
+    error_log /var/log/nginx/{{ app_name }}-error.log;
+
+    # Security headers
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Protect files and directories from prying eyes
+    location ~* \.(engine|inc|install|make|module|profile|po|sh|.*sql|theme|twig|tpl(\.php)?|xtmpl|yml)(~|\.sw[op]|\.bak|\.orig|\.save)?$|^(\.(?!well-known).*|Entries.*|Repository|Root|Tag|Template|composer\.(json|lock)|web\.config)$|^#.*#$|\.php(~|\.sw[op]|\.bak|\.orig|\.save)$ {
+        deny all;
+        return 404;
+    }
+
+    # Block access to sensitive files
+    location ~ ^/sites/[^/]+/files/.*\.php$ {
+        deny all;
+    }
+
+    location ~ ^/(vendor|core|modules/contrib|modules/custom|themes/contrib|themes/custom|profiles|libraries|sites/.*/private)/.*\.(txt|md)$ {
+        deny all;
+        return 404;
+    }
+
+    location ~ ^/sites/default/settings.*\.php$ {
+        deny all;
+    }
+
+    # Drupal clean URLs
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+
+    # Handle image styles
+    location ~ ^/sites/.*/files/styles/ {
+        try_files $uri @rewrite;
+    }
+
+    location @rewrite {
+        rewrite ^ /index.php;
+    }
+
+    # Serve static files directly
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        try_files $uri @rewrite;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # PHP-FPM configuration
+    location ~ '\.php$|^/update.php' {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+?\.php)(|/.*)$;
+
+        # Mitigate https://httpoxy.org/ vulnerabilities
+        fastcgi_param HTTP_PROXY "";
+
+        fastcgi_pass php-fpm;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+        fastcgi_param QUERY_STRING $query_string;
+        include fastcgi_params;
+
+        # FastCGI settings
+        fastcgi_intercept_errors on;
+        fastcgi_buffer_size 128k;
+        fastcgi_buffers 256 4k;
+        fastcgi_busy_buffers_size 256k;
+        fastcgi_temp_file_write_size 256k;
+        fastcgi_read_timeout 300;
+
+        # Opcache preloading hint
+        fastcgi_param PHP_VALUE "opcache.preload={{ app_root }}/web/core/Core.php";
+    }
+
+    # Deny access to hidden files
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # Allow Let's Encrypt verification
+    location ^~ /.well-known/acme-challenge/ {
+        allow all;
+        default_type "text/plain";
+    }
+
+    # Drupal status and ping
+    location ~ ^/(status|ping)$ {
+        access_log off;
+        allow 127.0.0.1;
+        deny all;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass php-fpm;
+    }
+
+    # Deny access to backup files
+    location ~* \.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|swp|~)$ {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+}

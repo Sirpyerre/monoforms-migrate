@@ -1,0 +1,45 @@
+#!/bin/bash
+# Drupal backup script
+
+set -e
+
+APP_ROOT="{{ app_root }}"
+BACKUP_DIR="/var/backups/drupal"
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+DRUSH="{{ app_root }}/vendor/bin/drush"
+KEEP_DAYS=7
+
+# Create backup directory
+mkdir -p "$BACKUP_DIR"
+
+echo "=== Starting Drupal Backup ==="
+echo "Time: $(date)"
+
+# Backup database
+echo "→ Backing up database..."
+$DRUSH sql:dump --gzip --result-file="$BACKUP_DIR/database-$DATE.sql"
+
+# Backup files
+echo "→ Backing up files..."
+tar -czf "$BACKUP_DIR/files-$DATE.tar.gz" -C "$APP_ROOT/web/sites/default" files
+
+# Backup code (optional)
+echo "→ Backing up codebase..."
+tar -czf "$BACKUP_DIR/codebase-$DATE.tar.gz" \
+    --exclude='web/sites/default/files' \
+    --exclude='vendor' \
+    --exclude='.git' \
+    -C "$APP_ROOT" .
+
+# Remove old backups
+echo "→ Cleaning up old backups (older than $KEEP_DAYS days)..."
+find "$BACKUP_DIR" -name "*.sql.gz" -type f -mtime +$KEEP_DAYS -delete
+find "$BACKUP_DIR" -name "*.tar.gz" -type f -mtime +$KEEP_DAYS -delete
+
+# Display backup size
+echo "→ Backup size:"
+du -sh "$BACKUP_DIR"
+
+echo "=== Backup Complete ==="
+echo "Time: $(date)"
+echo "Location: $BACKUP_DIR"
